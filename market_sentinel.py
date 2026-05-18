@@ -587,8 +587,6 @@ with st.sidebar:
 
     st.markdown("---")
     st.markdown("**Telegram 通知**")
-    tg_token   = st.text_input("Bot Token", type="password", placeholder="1234:ABCD...")
-    tg_chat_id = st.text_input("Chat ID", placeholder="-100123456")
     tg_min_level = st.selectbox("最低推送級別", ["🟡 留意", "🟠 警告", "🔴 危機"], index=1)
 
     st.markdown("---")
@@ -598,6 +596,10 @@ with st.sidebar:
         st.rerun()
 
 cfg = {"vix_yellow": vix_yellow, "vix_orange": vix_orange, "vix_red": vix_red}
+
+# ── Telegram credentials from Streamlit Secrets ───────────────────────────────
+tg_token   = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
+tg_chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "")
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 inject_css()
@@ -828,10 +830,11 @@ with col_right:
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown('<div class="section-title">📲 Telegram 狀態</div>', unsafe_allow_html=True)
     if tg_token and tg_chat_id:
-        st.markdown('<div style="font-family:var(--mono); font-size:0.7rem; color:#2dcc70;">✅ 已配置，推送啟用中</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-family:var(--mono); font-size:0.7rem; color:#2dcc70;">✅ Secrets 已配置，推送啟用中</div>', unsafe_allow_html=True)
         st.markdown(f'<div style="font-family:var(--mono); font-size:0.65rem; color:#5a6070;">最低推送: {tg_min_level}</div>', unsafe_allow_html=True)
     else:
-        st.markdown('<div style="font-family:var(--mono); font-size:0.7rem; color:#5a6070;">⚠️ 側欄輸入 Token 及 Chat ID 啟用推送</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-family:var(--mono); font-size:0.7rem; color:#f07030;">⚠️ 未偵測到 Secrets</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-family:var(--mono); font-size:0.6rem; color:#5a6070;">請在 Streamlit Cloud → Settings → Secrets 加入<br>TELEGRAM_BOT_TOKEN<br>TELEGRAM_CHAT_ID</div>', unsafe_allow_html=True)
 
 # ── Auto-refresh ──────────────────────────────────────────────────────────────
 if auto_refresh:
